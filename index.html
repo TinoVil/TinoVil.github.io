@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tino Viljoen — Operational data tools, built to be used</title>
+<meta name="description" content="Freelance data pipelines, internal tools and financial reporting for operations-heavy businesses. Cape Town, South Africa.">
+
+<!-- Not indexed while IP clearance on cases 01-03 is outstanding.
+     To make the page publicly searchable: delete the robots meta below
+     and the Disallow line in robots.txt. Nothing else changes. -->
+<meta name="robots" content="noindex, nofollow">
+
+<meta name="author" content="Tino Viljoen">
+<meta name="theme-color" content="#262B36">
+<link rel="canonical" href="https://tinovil.github.io/">
+
+<!-- Link previews in email, WhatsApp, Slack -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tino Viljoen — Operational data tools, built to be used">
+<meta property="og:description" content="Pipelines, internal tools and financial reporting for operations-heavy businesses. Cape Town, GMT+2.">
+<meta property="og:url" content="https://tinovil.github.io/">
+<meta property="og:locale" content="en_ZA">
+<meta name="twitter:card" content="summary">
+
+<!-- Favicon inlined, so this file stays self-contained and still works offline -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23262B36'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2381BDA4'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23262B36'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2381BDA4'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Design language carried over from the Management Accounts
+   review: slate panels, sage accents, soft shadows, 12px radii.
+   ============================================================ */
+:root{
+  --dark:#262B36;
+  --navy:#24304A;
+  --card-dk:#3A4150;
+  --ink:#1B1A23;
+  --body:#3F4A57;
+  --muted:#757189;
+  --arrow:#A6AAB0;
+
+  --sage:#81BDA4;
+  --sagedeep:#659380;
+  --sagelt:#C9E1D6;
+  --sagepale:#EAF3EF;
+
+  --bluegrey:#9AA6B2;
+  --lightblue:#A9CBDD;
+  --yellow:#F2D74E;
+
+  --greylt:#E3E1E8;
+  --paper:#F7F9FA;
+  --panel:#F4F5F6;
+  --white:#FFFFFF;
+
+  --display:'Montserrat','Century Gothic',sans-serif;
+  --text:'Inter','Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',Consolas,monospace;
+
+  --r:14px;
+  --r-sm:10px;
+  --r-xs:8px;
+  --pill:999px;
+
+  --sh-1:0 2px 10px rgba(38,43,54,.05);
+  --sh-2:0 6px 18px rgba(38,43,54,.10);
+  --sh-3:0 10px 30px rgba(38,43,54,.14);
+  --sh-sage:0 4px 14px rgba(101,147,128,.35);
+
+  --gutter:clamp(1.15rem,4vw,3rem);
+  --maxw:1080px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--body);
+  font-family:var(--text);
+  font-weight:400;
+  font-size:clamp(.97rem,.3vw + .9rem,1.04rem);
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--gutter)}
+a{color:inherit}
+::selection{background:var(--sagelt);color:var(--ink)}
+:focus-visible{outline:2px solid var(--sagedeep);outline-offset:3px;border-radius:4px}
+
+h1,h2,h3,h4{font-family:var(--display);color:var(--ink);font-weight:600;letter-spacing:-.01em;line-height:1.22}
+
+.eyebrow{
+  font-family:var(--display);font-size:.68rem;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--sagedeep);
+}
+.eyebrow.grey{color:var(--muted)}
+
+/* ============================ NAV ============================ */
+.nav{position:sticky;top:0;z-index:60;background:rgba(247,249,250,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(38,43,54,.06)}
+.nav-in{max-width:var(--maxw);margin:0 auto;padding:.85rem var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.mark{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-family:var(--display);font-weight:600;font-size:.95rem;color:var(--ink);letter-spacing:-.01em}
+.mark i{width:26px;height:26px;border-radius:9px;background:var(--dark);display:grid;place-items:center;box-shadow:var(--sh-1)}
+.mark i::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--sage)}
+.nav-links{display:flex;gap:1.5rem;list-style:none;align-items:center}
+.nav-links a{font-size:.83rem;font-weight:500;text-decoration:none;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-links .pill{
+  background:var(--sagedeep);color:#fff;padding:.5rem 1.1rem;border-radius:var(--pill);
+  box-shadow:var(--sh-sage);transition:.2s;
+}
+.nav-links .pill:hover{background:#57806f;color:#fff;transform:translateY(-1px)}
+@media(max-width:700px){.nav-links li:not(:last-child){display:none}}
+
+/* ============================ HERO ============================ */
+.hero{padding:clamp(3rem,8vw,6rem) 0 clamp(1.5rem,3vw,2.5rem);text-align:center}
+.hero h1{
+  font-size:clamp(1.95rem,5.4vw,3.5rem);font-weight:700;letter-spacing:-.025em;
+  line-height:1.1;margin:1.1rem auto .95rem;max-width:22ch;
+}
+.hero h1 span{color:var(--sagedeep)}
+.hero .lede{font-size:clamp(1.02rem,.6vw + .9rem,1.2rem);color:var(--body);max-width:56ch;margin:0 auto;font-weight:300}
+.hero-actions{display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.9rem}
+.btn{
+  font-family:var(--display);font-size:.82rem;font-weight:600;text-decoration:none;
+  padding:.8rem 1.55rem;border-radius:var(--pill);display:inline-flex;align-items:center;gap:.5rem;
+  transition:.22s;border:1px solid transparent;
+}
+.btn-sage{background:var(--sagedeep);color:#fff;box-shadow:var(--sh-sage)}
+.btn-sage:hover{background:#57806f;transform:translateY(-2px)}
+.btn-dark{background:var(--dark);color:#fff;box-shadow:var(--sh-2)}
+.btn-dark:hover{background:#1d2228;transform:translateY(-2px)}
+.btn-ghost{background:var(--white);color:var(--ink);border-color:var(--greylt);box-shadow:var(--sh-1)}
+.btn-ghost:hover{border-color:var(--sage);transform:translateY(-2px)}
+
+.availability{display:inline-flex;align-items:center;gap:.5rem;font-size:.76rem;color:var(--muted);background:var(--sagepale);padding:.35rem .85rem;border-radius:var(--pill)}
+.availability b{width:6px;height:6px;border-radius:50%;background:var(--sage)}
+
+/* ---- capability panel ---- */
+.cap{
+  background:var(--dark);border-radius:var(--r);box-shadow:var(--sh-3);
+  padding:clamp(1.4rem,3vw,2rem);margin-top:clamp(2.2rem,5vw,3.2rem);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;
+}
+@media(max-width:760px){.cap{grid-template-columns:repeat(2,1fr);gap:1.3rem}}
+.cap div{text-align:center}
+.cap dt{font-family:var(--display);font-size:.62rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--sage);margin-bottom:.4rem}
+.cap dd{font-family:var(--display);font-size:.88rem;font-weight:500;color:#fff}
+
+/* ============================ SECTIONS ============================ */
+.sec{padding:clamp(3rem,7vw,5.5rem) 0}
+.sec-head{text-align:center;margin-bottom:clamp(1.8rem,4vw,2.8rem)}
+.sec-head h2{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:600;margin-top:.6rem}
+.sec-head p.sub{color:var(--muted);font-size:.95rem;margin-top:.5rem;font-weight:300}
+
+/* ============================ CASE CARDS ============================ */
+.cases{display:flex;flex-direction:column;gap:clamp(1.2rem,2.5vw,1.8rem)}
+.case{
+  background:var(--white);border-radius:var(--r);box-shadow:var(--sh-2);
+  padding:clamp(1.4rem,3.2vw,2.4rem);
+  opacity:0;transform:translateY(14px);
+  transition:opacity .55s ease,transform .55s ease,box-shadow .3s ease;
+}
+.case.is-in{opacity:1;transform:none}
+.case:hover{box-shadow:var(--sh-3)}
+.case-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(1.4rem,3.5vw,2.8rem);align-items:start}
+@media(max-width:900px){.case-grid{grid-template-columns:1fr}}
+
+.case-ref{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.75rem}
+.chip{
+  font-family:var(--display);font-size:.6rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  padding:.3rem .65rem;border-radius:var(--pill);
+}
+.chip-sage{background:var(--sagepale);color:var(--sagedeep)}
+.chip-grey{background:var(--panel);color:var(--muted)}
+.case h3{font-size:clamp(1.25rem,2.8vw,1.75rem);font-weight:600;letter-spacing:-.02em}
+.case-role{font-size:.82rem;color:var(--muted);margin:.35rem 0 1.4rem}
+
+.blk{margin-bottom:1.25rem}
+.blk h4{font-family:var(--display);font-size:.63rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--sagedeep);margin-bottom:.45rem}
+.blk p{max-width:64ch;font-weight:300}
+.blk ul{list-style:none;max-width:64ch;font-weight:300}
+.blk li{padding-left:1.15rem;position:relative;margin-bottom:.5rem}
+.blk li::before{content:'';position:absolute;left:0;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--sagelt)}
+
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.4rem}
+.tags span{font-size:.72rem;font-weight:500;color:var(--body);background:var(--panel);padding:.34rem .7rem;border-radius:var(--pill)}
+
+/* ---------- deliverable preview ---------- */
+.shot{background:var(--white);border:1px solid var(--greylt);border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--sh-1);margin-bottom:1rem}
+.shot svg{display:block;width:100%;height:auto}
+.shot figcaption{font-size:.68rem;line-height:1.6;color:var(--muted);padding:.6rem .8rem;background:var(--panel);border-top:1px solid var(--greylt)}
+.sv-pg{fill:#FFFFFF}
+.sv-dk{fill:#262B36}
+.sv-sage{fill:#81BDA4}
+.sv-sagelt{fill:#C9E1D6}
+.sv-bg{fill:#9AA6B2}
+.sv-lb{fill:#A9CBDD}
+.sv-mut{fill:#E3E1E8}
+.sv-band{fill:#F4F5F6}
+.sv-ink{fill:#1B1A23}
+.sv-hair{stroke:#E3E1E8;stroke-width:.6;fill:none}
+.sv-t{font-family:'Inter',sans-serif;font-size:4.4px;fill:#757189;letter-spacing:.7px}
+.sv-tw{font-family:'Inter',sans-serif;font-size:4.2px;fill:rgba(255,255,255,.66);letter-spacing:1.2px}
+.sv-n{font-family:'JetBrains Mono',monospace;font-size:5.2px;fill:#1B1A23}
+.sv-lbl{font-family:'Montserrat',sans-serif;font-weight:600;font-size:5.6px;fill:#1B1A23}
+.sv-big{font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;fill:#fff;letter-spacing:-.3px}
+.sv-mid{font-family:'Montserrat',sans-serif;font-weight:600;font-size:8px;fill:#fff;letter-spacing:1.4px}
+
+/* ---------- spec panel ---------- */
+.spec{background:var(--dark);border-radius:var(--r-sm);box-shadow:var(--sh-2);padding:1.3rem 1.25rem}
+.spec-hd{font-family:var(--display);font-size:.6rem;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--sage);text-align:center;padding-bottom:.85rem;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:1rem}
+.spec dl{font-size:.78rem;line-height:1.6}
+.spec dt{font-family:var(--display);font-size:.58rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--bluegrey);margin-top:.85rem}
+.spec dt:first-of-type{margin-top:0}
+.spec dd{color:rgba(255,255,255,.92);font-weight:300}
+.spec dd.fill{color:var(--yellow)}
+.spec-ft{margin-top:1.1rem;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.12);font-size:.7rem;line-height:1.6;color:var(--arrow);font-weight:300}
+
+/* ============================ SERVICES ============================ */
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.9rem,2vw,1.3rem)}
+@media(max-width:860px){.svc{grid-template-columns:1fr}}
+.svc article{background:var(--white);border-radius:var(--r);box-shadow:var(--sh-2);padding:clamp(1.3rem,2.6vw,1.8rem);display:flex;flex-direction:column;transition:.28s}
+.svc article:hover{box-shadow:var(--sh-3);transform:translateY(-3px)}
+.svc .badge{width:34px;height:34px;border-radius:var(--r-xs);background:var(--sagepale);color:var(--sagedeep);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:.85rem;margin-bottom:1rem}
+.svc h3{font-size:1.05rem;font-weight:600;margin-bottom:.6rem}
+.svc p{font-size:.92rem;font-weight:300;margin-bottom:1.2rem}
+.svc dl{margin-top:auto;font-size:.78rem;border-top:1px solid var(--greylt);padding-top:.85rem}
+.svc dl div{display:flex;justify-content:space-between;gap:.8rem;padding:.22rem 0}
+.svc dt{color:var(--muted)}
+.svc dd{text-align:right;font-weight:500;color:var(--ink)}
+
+/* ============================ ABOUT ============================ */
+.about-card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh-2);padding:clamp(1.5rem,3.4vw,2.6rem);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,3.5vw,3rem)}
+@media(max-width:860px){.about-card{grid-template-columns:1fr}}
+.about-card p{font-weight:300}
+.about-card p+p{margin-top:.9rem}
+.facts{background:var(--panel);border-radius:var(--r-sm);padding:1.2rem 1.3rem;font-size:.83rem}
+.facts div{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--greylt)}
+.facts div:last-child{border-bottom:0}
+.facts dt{color:var(--muted);font-size:.75rem}
+.facts dd{text-align:right;font-weight:500;color:var(--ink)}
+
+/* ============================ CTA ============================ */
+.cta{background:var(--dark);border-radius:var(--r);box-shadow:var(--sh-3);padding:clamp(2rem,5vw,3.4rem);text-align:center;margin-top:clamp(2rem,4vw,3rem)}
+.cta h2{color:#fff;font-size:clamp(1.4rem,3.4vw,2.2rem);font-weight:600;max-width:24ch;margin:.7rem auto .8rem;letter-spacing:-.02em}
+.cta p{color:var(--arrow);font-weight:300;max-width:48ch;margin:0 auto 1.7rem}
+.cta .eyebrow{color:var(--sage)}
+
+footer{padding:2rem 0 3rem}
+.foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.76rem;color:var(--muted);font-weight:300}
+.foot a{text-decoration:none;color:var(--sagedeep);font-weight:500}
+.foot a:hover{text-decoration:underline}
+.foot .note{max-width:54ch}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .case{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="#top" class="mark"><i></i>Tino Viljoen</a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a class="pill" href="mailto:tinoviljoen@Triljoene.co.za">Get in touch</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============================ HERO ============================ -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="availability"><b></b>Taking on two projects · Cape Town, GMT+2</p>
+    <h1>The report nobody wants to rebuild <span>by hand</span> again.</h1>
+    <p class="lede">I build the pipelines, tools and reports that operations-heavy businesses run on — and I make them look finished.</p>
+    <div class="hero-actions">
+      <a class="btn btn-sage" href="#work">See the work</a>
+      <a class="btn btn-ghost" href="mailto:tinoviljoen@Triljoene.co.za">Start a conversation</a>
+    </div>
+
+    <dl class="cap">
+      <div><dt>Pipelines</dt><dd>R · Python · SQL</dd></div>
+      <div><dt>Reporting</dt><dd>Quarto · Power BI · Excel</dd></div>
+      <div><dt>Interfaces</dt><dd>Electron · Web · PWA</dd></div>
+      <div><dt>Identity</dt><dd>Logos · Tokens · UI kits</dd></div>
+    </dl>
+  </div>
+</header>
+
+<!-- ============================ WORK ============================ -->
+<section class="sec" id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Selected work</p>
+      <h2>Four projects, start to finish</h2>
+      <p class="sub">Client work is anonymised — layout and method shown, figures masked.</p>
+    </div>
+
+    <div class="cases">
+
+      <!-- ===== CASE 01 · MANAGEMENT ACCOUNTS ===== -->
+      <article class="case">
+        <div class="case-grid">
+          <div>
+            <div class="case-ref">
+              <span class="chip chip-sage">Case 01</span>
+              <span class="chip chip-grey">Agricultural processing group · anonymised</span>
+            </div>
+            <h3>Management accounts system</h3>
+            <p class="case-role">Sole author · reverse-engineering, system design, report art direction</p>
+
+            <div class="blk">
+              <h4>The situation</h4>
+              <p>A group's entire monthly reporting ran on one Excel workbook that had grown for years. Every month meant exporting a trial balance and reformatting it by hand, for every entity. Volatile lookups meant a mistyped label became a silent zero. Journals were typed into the trial balance with nothing marking them. Cross-sheet schedules had already broken to reference errors when linked sheets were deleted. Finalised months could still drift, because nothing was ever locked.</p>
+            </div>
+
+            <div class="blk">
+              <h4>What I did</h4>
+              <ul>
+                <li>Reverse-engineered the workbook end to end — every flow, formula and link — and wrote it up as a specification of around 36 documents, each decision recorded with its reasoning.</li>
+                <li>Designed the replacement around one structure: raw GL accounts roll into named elements, elements into compound elements, those into groups, groups into ratios. Reports never calculate — they select rows and periods, because the roll-up already happened.</li>
+                <li>Made forecast and budget first-class alongside actual, so every line in every period carries three values captured and reported the same way.</li>
+                <li>Specified seven engines behind it — trial-balance import with unmapped accounts flagged rather than dropped, volume imports normalised across two production systems, a recipe-based forecaster, loan amortisation with date-effective rate changes, capital expenditure, a valuation model, and budget entry.</li>
+                <li>Added the controls the workbook never had: double-entry journals on an append-only audit trail, and a period lock that snapshots a finalised month and makes it read-only.</li>
+                <li>Art-directed the output: five reports in three formats from a single run, including a presentation-grade pack with a storyboard opening page, one consistent chart grammar, variance shown as direction and colour rather than bare numbers, and target markers on every ratio.</li>
+              </ul>
+            </div>
+
+            <div class="blk">
+              <h4>Where it stands</h4>
+              <p>Investigation complete, design signed off, build scoped as a desktop application. This is the piece of work I'd point at first — not because of the code, but because most of the value was in reading someone else's undocumented system correctly before proposing anything.</p>
+            </div>
+
+            <div class="tags">
+              <span>System design</span><span>Financial modelling</span><span>Specification</span><span>Report art direction</span><span>Audit &amp; controls</span>
+            </div>
+          </div>
+
+          <div>
+            <figure class="shot">
+              <svg viewBox="0 0 360 258" role="img" aria-label="Abstracted management-accounts presentation report: storyboard header with three headline figures, labelled bars, banded income statement and a ratio grid with target markers.">
+                <rect x="0" y="0" width="360" height="258" class="sv-pg"/>
+                <rect x="10" y="10" width="340" height="66" rx="8" class="sv-dk"/>
+                <text x="180" y="26" class="sv-tw" text-anchor="middle">MANAGEMENT ACCOUNTS</text>
+                <text x="180" y="42" class="sv-mid" text-anchor="middle">FINANCIAL STORYBOARD</text>
+                <text x="75" y="62" class="sv-big" text-anchor="middle">00.0</text>
+                <text x="180" y="62" class="sv-big" text-anchor="middle">000%</text>
+                <text x="285" y="62" class="sv-big" text-anchor="middle">00%</text>
+                <text x="75" y="71" class="sv-tw" text-anchor="middle">MOVEMENT</text>
+                <text x="180" y="71" class="sv-tw" text-anchor="middle">LIQUIDITY</text>
+                <text x="285" y="71" class="sv-tw" text-anchor="middle">EBITDA %</text>
+
+                <text x="180" y="93" class="sv-t" text-anchor="middle">REVENUE · PROFIT · EBITDA</text>
+                <rect x="18" y="99" width="242" height="9" rx="2.5" class="sv-dk"/><text x="266" y="106" class="sv-n">000.0</text>
+                <rect x="18" y="112" width="130" height="9" rx="2.5" class="sv-sage"/><text x="154" y="119" class="sv-n">00.0</text>
+                <rect x="18" y="125" width="76" height="9" rx="2.5" class="sv-lb"/><text x="100" y="132" class="sv-n">00.0</text>
+
+                <text x="180" y="150" class="sv-t" text-anchor="middle">INCOME STATEMENT</text>
+                <rect x="18" y="155" width="324" height="12" rx="3" class="sv-band"/>
+                <text x="24" y="164" class="sv-lbl">Revenue</text><text x="336" y="164" class="sv-n" text-anchor="end">000.0</text>
+                <text x="24" y="177" class="sv-t">Cost of sales</text><text x="336" y="177" class="sv-n" text-anchor="end">(000.0)</text>
+                <rect x="18" y="181" width="324" height="12" rx="3" class="sv-band"/>
+                <text x="24" y="190" class="sv-lbl">Gross profit</text><text x="336" y="190" class="sv-n" text-anchor="end">00.0</text>
+                <text x="24" y="203" class="sv-t">Overheads</text><text x="336" y="203" class="sv-n" text-anchor="end">(00.0)</text>
+                <rect x="18" y="207" width="324" height="12" rx="3" class="sv-band"/>
+                <text x="24" y="216" class="sv-lbl">EBITDA</text><text x="336" y="216" class="sv-n" text-anchor="end">00.0</text>
+
+                <g>
+                  <rect x="18" y="228" width="76" height="22" rx="6" class="sv-band"/>
+                  <rect x="23" y="240" width="13" height="6" rx="1.5" class="sv-bg"/><rect x="39" y="238" width="13" height="8" rx="1.5" class="sv-bg"/><rect x="55" y="235" width="13" height="11" rx="1.5" class="sv-sage"/><rect x="71" y="233" width="13" height="13" rx="1.5" class="sv-sage"/>
+                  <line x1="21" y1="236" x2="91" y2="236" stroke="#F2D74E" stroke-width="1.1"/>
+                  <text x="23" y="236" class="sv-t" style="font-size:3.4px">EBITDA %</text>
+                </g>
+                <g>
+                  <rect x="100" y="228" width="76" height="22" rx="6" class="sv-band"/>
+                  <rect x="105" y="240" width="13" height="6" rx="1.5" class="sv-bg"/><rect x="121" y="241" width="13" height="5" rx="1.5" class="sv-bg"/><rect x="137" y="237" width="13" height="9" rx="1.5" class="sv-sage"/><rect x="153" y="234" width="13" height="12" rx="1.5" class="sv-sage"/>
+                  <line x1="103" y1="238" x2="173" y2="238" stroke="#F2D74E" stroke-width="1.1"/>
+                  <text x="105" y="236" class="sv-t" style="font-size:3.4px">GP OVERALL</text>
+                </g>
+                <g>
+                  <rect x="182" y="228" width="76" height="22" rx="6" class="sv-band"/>
+                  <rect x="187" y="242" width="13" height="4" rx="1.5" class="sv-bg"/><rect x="203" y="239" width="13" height="7" rx="1.5" class="sv-bg"/><rect x="219" y="236" width="13" height="10" rx="1.5" class="sv-sage"/><rect x="235" y="238" width="13" height="8" rx="1.5" class="sv-sage"/>
+                  <line x1="185" y1="237" x2="255" y2="237" stroke="#F2D74E" stroke-width="1.1"/>
+                  <text x="187" y="236" class="sv-t" style="font-size:3.4px">NET PROFIT %</text>
+                </g>
+                <g>
+                  <rect x="264" y="228" width="78" height="22" rx="6" class="sv-band"/>
+                  <rect x="269" y="240" width="13" height="6" rx="1.5" class="sv-bg"/><rect x="285" y="237" width="13" height="9" rx="1.5" class="sv-bg"/><rect x="301" y="240" width="13" height="6" rx="1.5" class="sv-sage"/><rect x="317" y="235" width="13" height="11" rx="1.5" class="sv-sage"/>
+                  <line x1="267" y1="239" x2="339" y2="239" stroke="#F2D74E" stroke-width="1.1"/>
+                  <text x="269" y="236" class="sv-t" style="font-size:3.4px">LIQUIDITY</text>
+                </g>
+              </svg>
+              <figcaption>Presentation report — structure only. Yellow rule marks the target; all figures masked.</figcaption>
+            </figure>
+
+            <aside class="spec">
+              <p class="spec-hd">Build spec</p>
+              <dl>
+                <dt>Phase</dt><dd>Investigate ✓ · Design ✓ · Build scoped</dd>
+                <dt>Model</dt><dd>GL → element → compound → group → ratio</dd>
+                <dt>Streams</dt><dd>Actual · Forecast · Budget on every line</dd>
+                <dt>Engines</dt><dd>7 · import, volumes, forecaster, loans, capex, valuation, budget</dd>
+                <dt>Output</dt><dd>5 reports × 3 formats, one run</dd>
+                <dt>Controls</dt><dd>Double-entry journals · append-only audit trail · period lock</dd>
+                <dt>Spec</dt><dd>~36 documents</dd>
+              </dl>
+              <p class="spec-ft">Client, entities, account structure and all financial figures withheld. Method and architecture shown.</p>
+            </aside>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===== CASE 02 · RECONCILIATION ===== -->
+      <article class="case">
+        <div class="case-grid">
+          <div>
+            <div class="case-ref">
+              <span class="chip chip-sage">Case 02</span>
+              <span class="chip chip-grey">Agricultural processing · anonymised</span>
+            </div>
+            <h3>Grower reconciliation engine</h3>
+            <p class="case-role">Sole build · data pipeline, document design, error handling</p>
+
+            <div class="blk">
+              <h4>The situation</h4>
+              <p>Season-long grower payments were reconciled by hand. Every run meant pulling payment exports for five processing phases, matching them against a financial setup workbook, and assembling statements one grower at a time. Mistakes only surfaced after statements had already gone out.</p>
+            </div>
+
+            <div class="blk">
+              <h4>What I built</h4>
+              <ul>
+                <li>A single-command R pipeline that ingests every phase export, normalises the inconsistent header rows, and joins to the rate and deduction setup.</li>
+                <li>Typeset templates producing a per-grower payment statement and a matching transport statement as PDFs.</li>
+                <li>A consolidated year-to-date workbook broken out by category, plus a ready-to-post import file for the accounting ledger.</li>
+                <li>A structured error layer: instead of failing silently, a run writes the failing step, values and stack to a diagnostics workbook the finance team can read without opening code.</li>
+              </ul>
+            </div>
+
+            <div class="blk">
+              <h4>Why it held up</h4>
+              <p>The original script had grown to roughly 3,000 lines with the same read-and-clean pattern repeated a dozen times. I rebuilt it into numbered modules with shared helpers and identical outputs, so the next person to open it can find the section they need in seconds.</p>
+            </div>
+
+            <div class="tags">
+              <span>R</span><span>Quarto</span><span>openxlsx</span><span>PDF typesetting</span><span>Ledger import</span>
+            </div>
+          </div>
+
+          <div>
+            <figure class="shot">
+              <svg viewBox="0 0 360 258" role="img" aria-label="Abstracted grower payment statement: masthead, party block, line-item table with masked figures, totals row and a diagnostics badge.">
+                <rect x="0" y="0" width="360" height="258" class="sv-pg"/>
+                <rect x="18" y="16" width="34" height="34" rx="9" class="sv-dk"/>
+                <circle cx="35" cy="33" r="6" class="sv-sage"/>
+                <text x="342" y="26" class="sv-t" text-anchor="end">STATEMENT NO.  ————</text>
+                <text x="342" y="36" class="sv-t" text-anchor="end">SEASON  ————</text>
+                <text x="342" y="46" class="sv-t" text-anchor="end">PERIOD  ————</text>
+                <line x1="18" y1="60" x2="342" y2="60" class="sv-hair"/>
+                <text x="18" y="78" class="sv-lbl" style="font-size:9px">Producer payment statement</text>
+
+                <rect x="18" y="88" width="150" height="34" rx="8" class="sv-band"/>
+                <text x="26" y="100" class="sv-t">PRODUCER</text>
+                <rect x="26" y="104" width="84" height="4" rx="2" class="sv-mut"/>
+                <rect x="26" y="112" width="58" height="4" rx="2" class="sv-mut"/>
+                <rect x="192" y="88" width="150" height="34" rx="8" class="sv-band"/>
+                <text x="200" y="100" class="sv-t">DELIVERY POINT</text>
+                <rect x="200" y="104" width="72" height="4" rx="2" class="sv-mut"/>
+                <rect x="200" y="112" width="46" height="4" rx="2" class="sv-mut"/>
+
+                <text x="18" y="140" class="sv-t">LINE</text>
+                <text x="214" y="140" class="sv-t" text-anchor="end">KG</text>
+                <text x="278" y="140" class="sv-t" text-anchor="end">RATE</text>
+                <text x="342" y="140" class="sv-t" text-anchor="end">VALUE</text>
+                <line x1="18" y1="144" x2="342" y2="144" class="sv-hair"/>
+                <g class="sv-mut">
+                  <rect x="18" y="151" width="68" height="4" rx="2"/><rect x="18" y="164" width="56" height="4" rx="2"/><rect x="18" y="177" width="74" height="4" rx="2"/><rect x="18" y="190" width="50" height="4" rx="2"/>
+                </g>
+                <g class="sv-n" text-anchor="end">
+                  <text x="214" y="155">00 000</text><text x="278" y="155">0.00</text><text x="342" y="155">00 000</text>
+                  <text x="214" y="168">00 000</text><text x="278" y="168">0.00</text><text x="342" y="168">00 000</text>
+                  <text x="214" y="181">0 000</text><text x="278" y="181">0.00</text><text x="342" y="181">0 000</text>
+                  <text x="214" y="194">0 000</text><text x="278" y="194">0.00</text><text x="342" y="194">(0 000)</text>
+                </g>
+                <line x1="18" y1="202" x2="342" y2="202" class="sv-hair"/>
+                <rect x="18" y="208" width="324" height="16" rx="5" class="sv-dk"/>
+                <text x="26" y="219" class="sv-lbl" style="fill:#fff">Net payable</text>
+                <text x="334" y="219" class="sv-n" style="fill:#fff" text-anchor="end">000 000</text>
+
+                <rect x="18" y="234" width="152" height="15" rx="7.5" fill="#EAF3EF"/>
+                <circle cx="28" cy="241.5" r="3" class="sv-sage"/>
+                <text x="36" y="243.5" class="sv-t" style="fill:#659380">RUN OK · 0 UNMAPPED · LOGGED</text>
+                <text x="342" y="243.5" class="sv-t" text-anchor="end">PAGE 1 OF ——</text>
+              </svg>
+              <figcaption>Producer statement — layout only. Names, volumes and rates masked.</figcaption>
+            </figure>
+
+            <aside class="spec">
+              <p class="spec-hd">Build spec</p>
+              <dl>
+                <dt>Input</dt><dd>Multi-phase payment exports (xlsx) + rate &amp; deduction setup</dd>
+                <dt>Process</dt><dd>R, modularised · typeset render</dd>
+                <dt>Output</dt><dd>Per-grower PDF statements · YTD category workbook · accounting import file</dd>
+                <dt>Run</dt><dd>One command, unattended</dd>
+                <dt>Failure mode</dt><dd>Logged to diagnostics workbook, not silent</dd>
+                <dt>Cycle time</dt><dd>By-hand assembly per grower → one unattended run</dd>
+              </dl>
+              <p class="spec-ft">Client, grower and volume detail withheld. Structure and method shown.</p>
+            </aside>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===== CASE 03 · PORTFOLIO SUITE ===== -->
+      <article class="case">
+        <div class="case-grid">
+          <div>
+            <div class="case-ref">
+              <span class="chip chip-sage">Case 03</span>
+              <span class="chip chip-grey">Internal product · name withheld</span>
+            </div>
+            <h3>Portfolio planning suite</h3>
+            <p class="case-role">Sole build · data model, reporting, full visual identity</p>
+
+            <div class="blk">
+              <h4>The situation</h4>
+              <p>Nine concurrent workstreams, each tracked in its own spreadsheet by whoever happened to own it. No shared view of progress, and no consistent way to tell management what was actually at risk — so reporting meant days of collation and a lot of guessing.</p>
+            </div>
+
+            <div class="blk">
+              <h4>What I built</h4>
+              <ul>
+                <li>A task and milestone register with effort-weighted progress, so a project sitting at 40% has done 40% of the work rather than 40% of the checkboxes.</li>
+                <li>Automatic flags for overdue, at-risk and stalled items, rolled up per project and across the portfolio.</li>
+                <li>A one-command portfolio report: an executive page, per-project detail, and next milestones — the same document every month, generated rather than assembled.</li>
+                <li>The product's whole visual layer: logo, colour and type tokens, a brand pack for consistency, and animated splash and loading screens.</li>
+              </ul>
+            </div>
+
+            <div class="blk">
+              <h4>Why this one matters to me</h4>
+              <p>It's the clearest example of the thing I actually do. Plenty of people can model the data; plenty can design an interface. This is one person doing both, which is why it reads as a product rather than a reporting workaround.</p>
+            </div>
+
+            <div class="tags">
+              <span>Data modelling</span><span>Automated PDF reporting</span><span>Design system</span><span>SVG logo &amp; tokens</span><span>UI animation</span>
+            </div>
+          </div>
+
+          <div>
+            <figure class="shot">
+              <svg viewBox="0 0 360 258" role="img" aria-label="Abstracted portfolio report: three summary tiles, workstreams with weighted progress bars and a flagged item, and a milestone strip.">
+                <rect x="0" y="0" width="360" height="258" class="sv-pg"/>
+                <rect x="10" y="10" width="340" height="24" rx="7" class="sv-dk"/>
+                <circle cx="26" cy="22" r="5" class="sv-sage"/>
+                <text x="38" y="24" class="sv-tw">PORTFOLIO REPORT · PERIOD ————</text>
+
+                <rect x="18" y="46" width="102" height="38" rx="8" class="sv-band"/>
+                <text x="27" y="59" class="sv-t">AVG PROGRESS</text><text x="27" y="76" class="sv-lbl" style="font-size:13px">00%</text>
+                <rect x="129" y="46" width="102" height="38" rx="8" class="sv-band"/>
+                <text x="138" y="59" class="sv-t">OPEN TASKS</text><text x="138" y="76" class="sv-lbl" style="font-size:13px">00</text>
+                <rect x="240" y="46" width="102" height="38" rx="8" class="sv-band"/>
+                <text x="249" y="59" class="sv-t">AT RISK</text><text x="249" y="76" class="sv-lbl" style="font-size:13px" fill="#C05B4D">0</text>
+
+                <text x="18" y="102" class="sv-t">WORKSTREAM</text>
+                <text x="342" y="102" class="sv-t" text-anchor="end">WEIGHTED</text>
+                <line x1="18" y1="106" x2="342" y2="106" class="sv-hair"/>
+
+                <g>
+                  <rect x="18" y="114" width="64" height="4" rx="2" class="sv-mut"/>
+                  <rect x="120" y="113" width="182" height="7" rx="3.5" class="sv-mut"/><rect x="120" y="113" width="166" height="7" rx="3.5" class="sv-sage"/>
+                  <text x="342" y="119" class="sv-n" text-anchor="end">00%</text>
+
+                  <rect x="18" y="131" width="52" height="4" rx="2" class="sv-mut"/>
+                  <rect x="120" y="130" width="182" height="7" rx="3.5" class="sv-mut"/><rect x="120" y="130" width="78" height="7" rx="3.5" class="sv-sage"/>
+                  <text x="342" y="136" class="sv-n" text-anchor="end">00%</text>
+
+                  <rect x="18" y="148" width="70" height="4" rx="2" class="sv-mut"/>
+                  <rect x="120" y="147" width="182" height="7" rx="3.5" class="sv-mut"/><rect x="120" y="147" width="50" height="7" rx="3.5" class="sv-sage"/>
+                  <text x="342" y="153" class="sv-n" text-anchor="end">00%</text>
+
+                  <circle cx="108" cy="167" r="3" fill="#C05B4D"/>
+                  <rect x="18" y="165" width="58" height="4" rx="2" class="sv-mut"/>
+                  <rect x="120" y="164" width="182" height="7" rx="3.5" class="sv-mut"/><rect x="120" y="164" width="34" height="7" rx="3.5" fill="#C05B4D"/>
+                  <text x="342" y="170" class="sv-n" text-anchor="end">00%</text>
+
+                  <rect x="18" y="182" width="76" height="4" rx="2" class="sv-mut"/>
+                  <rect x="120" y="181" width="182" height="7" rx="3.5" class="sv-mut"/><rect x="120" y="181" width="24" height="7" rx="3.5" class="sv-sage"/>
+                  <text x="342" y="187" class="sv-n" text-anchor="end">00%</text>
+
+                  <rect x="18" y="199" width="48" height="4" rx="2" class="sv-mut"/>
+                  <rect x="120" y="198" width="182" height="7" rx="3.5" class="sv-mut"/><rect x="120" y="198" width="14" height="7" rx="3.5" class="sv-sage"/>
+                  <text x="342" y="204" class="sv-n" text-anchor="end">00%</text>
+                </g>
+
+                <text x="18" y="226" class="sv-t">NEXT MILESTONES</text>
+                <line x1="18" y1="240" x2="342" y2="240" stroke="#E3E1E8" stroke-width="1.4"/>
+                <g>
+                  <circle cx="60" cy="240" r="4" class="sv-dk"/><rect x="48" y="248" width="24" height="3.4" rx="1.7" class="sv-mut"/>
+                  <circle cx="132" cy="240" r="4" class="sv-dk"/><rect x="120" y="248" width="24" height="3.4" rx="1.7" class="sv-mut"/>
+                  <circle cx="204" cy="240" r="4" fill="#C05B4D"/><rect x="192" y="248" width="24" height="3.4" rx="1.7" class="sv-mut"/>
+                  <circle cx="276" cy="240" r="4" class="sv-dk"/><rect x="264" y="248" width="24" height="3.4" rx="1.7" class="sv-mut"/>
+                </g>
+              </svg>
+              <figcaption>Portfolio report — structure only. Project names and progress masked.</figcaption>
+            </figure>
+
+            <aside class="spec">
+              <p class="spec-hd">Build spec</p>
+              <dl>
+                <dt>Input</dt><dd>Task &amp; milestone register</dd>
+                <dt>Logic</dt><dd>Effort-weighted rollup · risk, overdue &amp; stall flags</dd>
+                <dt>Output</dt><dd>Portfolio PDF · per-project detail · exec summary</dd>
+                <dt>Design</dt><dd>Logo, token set, brand pack, splash &amp; loader</dd>
+                <dt>Scope</dt><dd>Nine workstreams tracked live</dd>
+                <dt>Report prep</dt><dd>Manual collation → generated, same shape every month</dd>
+              </dl>
+              <p class="spec-ft">Product name, project names and progress figures withheld.</p>
+            </aside>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===== CASE 04 · TRAVEL APPS ===== -->
+      <article class="case">
+        <div class="case-grid">
+          <div>
+            <div class="case-ref">
+              <span class="chip chip-sage">Case 04</span>
+              <span class="chip chip-grey">Personal project · viewable in full</span>
+            </div>
+            <h3>Trip companion apps</h3>
+            <p class="case-role">Self-directed · front end, offline architecture, art direction</p>
+
+            <div class="blk">
+              <h4>The brief I set myself</h4>
+              <p>Two weeks abroad, a fixed budget, and unreliable signal. I wanted a planning site I could actually make decisions from, and a pocket tool that would keep working in a market with no data connection — both installable on a phone, both single files with no build step and no backend.</p>
+            </div>
+
+            <div class="blk">
+              <h4>The planner</h4>
+              <ul>
+                <li>A day-by-day map player: routes draw themselves as you step through the trip, with previous, next and play controls.</li>
+                <li>A live budget calculator — accommodation, daily food, tour tier and activity allowance on sliders, totalling against a hard target and saying immediately when you've gone over.</li>
+                <li>A calendar overview where every date card jumps to and highlights its matching detail card.</li>
+              </ul>
+            </div>
+
+            <div class="blk">
+              <h4>The market ledger</h4>
+              <ul>
+                <li>Camera capture that logs location, stall and price, then files the item automatically: dominant colour read from canvas pixels offline, category suggested by an on-device model with a graceful fallback when there's no signal.</li>
+                <li>Everything stored locally, with a running tally as the hero element and full backup and restore including images.</li>
+                <li>Around 71&nbsp;KB, one file, icon and manifest inlined. Installs from the browser and runs in aeroplane mode.</li>
+              </ul>
+            </div>
+
+            <div class="tags">
+              <span>Vanilla JS</span><span>Leaflet</span><span>IndexedDB</span><span>PWA · offline-first</span><span>On-device ML</span><span>Editorial art direction</span>
+            </div>
+          </div>
+
+          <div>
+            <figure class="shot">
+              <svg viewBox="0 0 360 258" role="img" aria-label="Two abstracted phone screens: a day-by-day route map with waypoints and playback controls, and a market ledger with a running total.">
+                <rect x="0" y="0" width="360" height="258" class="sv-pg"/>
+
+                <rect x="24" y="14" width="144" height="230" rx="18" class="sv-dk"/>
+                <rect x="31" y="26" width="130" height="206" rx="12" fill="#EDF1F0"/>
+                <g class="sv-hair" opacity=".9">
+                  <path d="M31 70 h130"/><path d="M31 118 h130"/><path d="M31 166 h130"/><path d="M76 26 v206"/><path d="M118 26 v206"/>
+                </g>
+                <path d="M54 198 C72 168 64 138 90 118 C112 101 102 76 124 56" fill="none" stroke="#659380" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="54" cy="198" r="5" fill="#262B36"/><circle cx="54" cy="198" r="2" fill="#81BDA4"/>
+                <circle cx="90" cy="118" r="5" fill="#262B36"/><circle cx="90" cy="118" r="2" fill="#81BDA4"/>
+                <circle cx="124" cy="56" r="7" fill="#81BDA4" opacity=".3"/><circle cx="124" cy="56" r="3.6" fill="#659380"/>
+                <text x="96" y="42" class="sv-t" text-anchor="middle">DAY 00 OF 00</text>
+                <rect x="42" y="210" width="108" height="16" rx="8" fill="#262B36"/>
+                <path d="M64 218 l-6 -4 v8 z" fill="#fff"/>
+                <rect x="90" y="214" width="2.6" height="8" rx="1" fill="#fff"/><rect x="96" y="214" width="2.6" height="8" rx="1" fill="#fff"/>
+                <path d="M128 214 l6 4 -6 4 z" fill="#fff"/>
+
+                <rect x="192" y="14" width="144" height="230" rx="18" class="sv-dk"/>
+                <rect x="199" y="26" width="130" height="206" rx="12" fill="#FFFFFF"/>
+                <rect x="199" y="26" width="130" height="56" rx="12" fill="#262B36"/>
+                <rect x="199" y="70" width="130" height="12" fill="#262B36"/>
+                <text x="264" y="42" class="sv-tw" text-anchor="middle">RUNNING TALLY</text>
+                <text x="264" y="62" class="sv-big" text-anchor="middle">000 000</text>
+                <text x="264" y="75" class="sv-tw" text-anchor="middle">00 FINDS · OFFLINE</text>
+                <g>
+                  <rect x="207" y="92" width="24" height="24" rx="6" class="sv-mut"/>
+                  <rect x="237" y="95" width="52" height="4" rx="2" class="sv-mut"/><rect x="237" y="103" width="32" height="3.4" rx="1.7" class="sv-mut"/>
+                  <rect x="237" y="111" width="26" height="6" rx="3" fill="#EAF3EF"/>
+                  <text x="321" y="101" class="sv-n" text-anchor="end">0 000</text>
+
+                  <rect x="207" y="126" width="24" height="24" rx="6" class="sv-mut"/>
+                  <rect x="237" y="129" width="44" height="4" rx="2" class="sv-mut"/><rect x="237" y="137" width="38" height="3.4" rx="1.7" class="sv-mut"/>
+                  <rect x="237" y="145" width="30" height="6" rx="3" fill="#DBE4FF"/>
+                  <text x="321" y="135" class="sv-n" text-anchor="end">00 000</text>
+
+                  <rect x="207" y="160" width="24" height="24" rx="6" class="sv-mut"/>
+                  <rect x="237" y="163" width="56" height="4" rx="2" class="sv-mut"/><rect x="237" y="171" width="28" height="3.4" rx="1.7" class="sv-mut"/>
+                  <rect x="237" y="179" width="22" height="6" rx="3" fill="#EAF3EF"/>
+                  <text x="321" y="169" class="sv-n" text-anchor="end">0 000</text>
+                </g>
+                <text x="207" y="200" class="sv-t">COLOUR + CATEGORY · AUTO</text>
+                <circle cx="264" cy="216" r="13" fill="#659380"/>
+                <circle cx="264" cy="216" r="5" fill="#fff"/>
+              </svg>
+              <figcaption>Route player and market ledger — own work, shown as built.</figcaption>
+            </figure>
+
+            <aside class="spec">
+              <p class="spec-hd">Build spec</p>
+              <dl>
+                <dt>Type</dt><dd>Two installable web apps, no backend</dd>
+                <dt>Stack</dt><dd>Vanilla JS · Leaflet · IndexedDB · on-device classifier</dd>
+                <dt>Constraint</dt><dd>Single HTML file each · no build step</dd>
+                <dt>Offline</dt><dd>Full function without a connection</dd>
+                <dt>Weight</dt><dd>~71 KB (ledger app, everything inlined)</dd>
+              </dl>
+              <p class="spec-ft">Personal work, so the whole thing is open — happy to walk through the code or the design decisions.</p>
+            </aside>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SERVICES ============================ -->
+<section class="sec" id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">How to hire me</p>
+      <h2>Three ways in</h2>
+      <p class="sub">Fixed scope, fixed price, quoted before anything starts.</p>
+    </div>
+
+    <div class="svc">
+      <article>
+        <div class="badge">A</div>
+        <h3>Kill the manual report</h3>
+        <p>You have a report someone rebuilds by hand every week or month. I turn it into a pipeline that runs on one command and produces the same document every time — properly typeset, not a screenshot of a pivot table.</p>
+        <dl>
+          <div><dt>Typical</dt><dd>5–10 days</dd></div>
+          <div><dt>You get</dt><dd>Pipeline, template, handover</dd></div>
+          <div><dt>Price</dt><dd>Quoted upfront</dd></div>
+        </dl>
+      </article>
+      <article>
+        <div class="badge">B</div>
+        <h3>Map the system nobody understands</h3>
+        <p>A workbook or process that's grown past the point anyone can explain it. I reverse-engineer it, document every flow and formula with the reasoning behind it, and hand back a specification you could build from — or hand to a vendor.</p>
+        <dl>
+          <div><dt>Typical</dt><dd>2–4 weeks</dd></div>
+          <div><dt>You get</dt><dd>Spec, risk list, design proposal</dd></div>
+          <div><dt>Price</dt><dd>Quoted upfront</dd></div>
+        </dl>
+      </article>
+      <article>
+        <div class="badge">C</div>
+        <h3>Internal tool with an identity</h3>
+        <p>A small tool your team uses daily, built and dressed: interface, logo, colour and type tokens, loading states. The version people don't quietly avoid using.</p>
+        <dl>
+          <div><dt>Typical</dt><dd>3–4 weeks</dd></div>
+          <div><dt>You get</dt><dd>Tool, brand pack, source</dd></div>
+          <div><dt>Price</dt><dd>Quoted upfront</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABOUT ============================ -->
+<section class="sec" id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">About</p>
+      <h2>Who you'd be working with</h2>
+    </div>
+
+    <div class="about-card">
+      <div>
+        <p>I work in data and operations for a fruit packhouse business in the Western Cape, where I've spent years building the internal systems that keep grower payments, management accounts and production reporting straight. Bills of materials, tipping fees, pooling groups, reconciliations — I know what the numbers mean before they become a chart.</p>
+        <p>I take on a small amount of outside work because the same problem exists in every operation I've seen: the data is fine, the tooling around it isn't, and the output looks like it was made under duress. I like fixing that end to end — pipeline, document, interface, identity — because handing off between three people is usually where the quality goes.</p>
+        <p>I work in English and Afrikaans, invoice in rand or USD, and my time zone overlaps a full working day with Europe and the UK.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Based</dt><dd>Cape Town, ZA</dd></div>
+        <div><dt>Time zone</dt><dd>SAST · GMT+2</dd></div>
+        <div><dt>Languages</dt><dd>English, Afrikaans</dd></div>
+        <div><dt>Sectors</dt><dd>Agri, food, logistics</dd></div>
+        <div><dt>Engagement</dt><dd>Fixed-scope</dd></div>
+        <div><dt>Capacity</dt><dd>Two projects</dd></div>
+      </dl>
+    </div>
+
+    <div class="cta">
+      <p class="eyebrow">Next step</p>
+      <h2>Send me the spreadsheet you dread.</h2>
+      <p>Tell me what it does, who needs it, and how often you rebuild it. I'll come back with a scope and a price — no charge for that part.</p>
+      <div class="hero-actions" style="margin-top:0">
+        
+        <a class="btn btn-sage" href="mailto:tinoviljoen@Triljoene.co.za">Start a conversation</a>
+        <a class="btn btn-dark" style="background:#3A4150" href="#work">Look at the work again</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <p class="note">Client work shown here is anonymised. Names, entities, volumes and all financial figures are withheld or substituted; the previews illustrate layout and method only.</p>
+    
+    <p>© <span id="yr">2026</span> Tino Viljoen · Cape Town<br><a href="mailto:tinoviljoen@Triljoene.co.za">tinoviljoen@Triljoene.co.za</a></p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+var cases = document.querySelectorAll('.case');
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (reduce || !('IntersectionObserver' in window)) {
+  cases.forEach(function (el) { el.classList.add('is-in'); });
+} else {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
+  cases.forEach(function (el) { io.observe(el); });
+}
+</script>
+</body>
+</html>

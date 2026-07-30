@@ -1,0 +1,8 @@
+# Site is live but deliberately not indexed while IP clearance on
+# cases 01-03 is outstanding. The URL still works for anyone you send it to.
+#
+# To go public: delete the Disallow line below, and the robots meta tag
+# in index.html. Nothing else needs to change.
+
+User-agent: *
+Disallow: /
